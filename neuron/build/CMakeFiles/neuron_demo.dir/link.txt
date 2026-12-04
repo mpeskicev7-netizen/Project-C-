@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -Wl,--dependency-file=CMakeFiles/neuron_demo.dir/link.d CMakeFiles/neuron_demo.dir/main.cpp.o -o neuron_demo
