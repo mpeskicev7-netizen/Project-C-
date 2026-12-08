@@ -5,6 +5,7 @@
 #include <vector>
 #include <stdexcept>
 #include <random>
+#include <filesystem>
 
 class Neuron {
 private:
@@ -54,10 +55,37 @@ public:
 
         bias += learning_rate * error;
     }
+
+    void SaveMemory(const std::string& filename) {
+        std::ofstream file(filename, std::ios::binary);
+
+        if (file.is_open()) {
+            size_t size = weights.size();
+            file.write(reinterpret_cast<const char*>(&size), sizeof(size));
+            file.write(reinterpret_cast<const char*>(weights.data()), size * sizeof(float));
+            file.write(reinterpret_cast<const char*>(&bias), sizeof(bias));
+        }
+    }
+
+    void LoadMemory(const std::string& filename) {
+        std::ifstream file(filename, std::ios::binary);
+
+        if (file.is_open()) {
+            size_t size;
+            file.read(reinterpret_cast<char*>(&size), sizeof(size));
+            weights.resize(size);
+            file.read(reinterpret_cast<char*>(weights.data()), size * sizeof(float));
+            file.read(reinterpret_cast<char*>(&bias), sizeof(bias));
+        }
+    }
 };
+
+const std::string file = "memory.bin";
 
 int main() {
     Neuron neuro(1);
+
+    neuro.LoadMemory(file);
 
     std::vector<std::pair<float, float>> training_data = {
         {1.0, 3.0},    
@@ -69,28 +97,32 @@ int main() {
 
     const int epochs = 10200;
 
-    std::cout << "Начинаю обучение\n";
+    if (!std::filesystem::exists(file)) {
+        std::cout << "Начинаю обучение\n";
 
-    for (int epoch = 0; epoch < epochs; epoch++) {
-        for (const auto& [x, y] : training_data) {
-            std::vector<float> input = {x};
-            neuro.train(input, y);
-        }
+        for (int epoch = 0; epoch < epochs; epoch++) {
+            for (const auto& [x, y] : training_data) {
+                std::vector<float> input = {x};
+                neuro.train(input, y);
+            }
 
-        if (epoch % 10 == 0) {
-            std::vector<float> test_input = {3.0};
-            float prediction = neuro.forward(test_input);
-            std::cout << "Эпоха " << epoch << ": предсказание для x=3 -> " 
-                      << prediction << " (ожидалось 7.0)\n";
+            if (epoch % 10 == 0) {
+                std::vector<float> test_input = {3.0};
+                float prediction = neuro.forward(test_input);
+                std::cout << "Эпоха " << epoch << ": предсказание для x=3 -> " 
+                        << prediction << " (ожидалось 7.0)\n";
+            }
         }
-    }
     
-    std::cout << "\nОбучение завершено!\n";
+        std::cout << "\nОбучение завершено!\n";
+
+        neuro.SaveMemory(file);
+    }
 
     std::vector<std::pair<float, float>> test_data = {
-        {6.0, 13.0},   
-        {10.0, 21.0},  
-        {0.0, 1.0}    
+        {5.0, 11.0},   
+        {12.0, 25.0},  
+        {2.5, 6.0}    
     };
     
     std::cout << "\nТестирование:\n";
