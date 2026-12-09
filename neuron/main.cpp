@@ -6,19 +6,26 @@
 #include <stdexcept>
 #include <random>
 #include <filesystem>
+#include <limits>
 
 class Neuron {
 private:
     const int epochs = 10200;
+    const int patience = 5;
+    int patience_counter;
+    float best_mse;
     std::vector<float> weights;
     float bias = 0.0;
     float learning_rate = 0.001;
 
-    float Activation(const float input_) {
+    float Activation(const float input_) const {
         return input_;
     }
 public:
     Neuron(size_t inputs_count) {
+        best_mse = std::numeric_limits<float>::max();  
+        patience_counter = 0;
+
         weights.resize(inputs_count);
 
         for (size_t i = 0; i < weights.size(); i++) {
@@ -31,7 +38,7 @@ public:
         }
     };
 
-    const float forward(const std::vector<float>& inputs_) {
+    const float forward(const std::vector<float>& inputs_) const {
         if (inputs_.size() == weights.size()) {
             float z = 0.0;
             for (size_t i = 0; i < inputs_.size(); i++) {
@@ -51,10 +58,10 @@ public:
         float error = expected - actual;
 
         for (size_t i = 0; i < inputs_.size(); i++) {
-            weights[i] += learning_rate * error * inputs_[i];
+            weights[i] += learning_rate * 2 * error * inputs_[i];
         }
 
-        bias += learning_rate * error;
+        bias += learning_rate * 2 * error;
     }
 
     void SaveMemory(const std::string& filename) {
@@ -94,16 +101,41 @@ public:
             }
 
             if (epoch % 10 == 0) {
-                std::vector<float> test_input = {3.0};
-                float prediction = forward(test_input);
-                std::cout << "Эпоха " << epoch << ": предсказание для x=3 -> " 
-                        << prediction << " (ожидалось 7.0)\n";
+                float train_mse = CalculateMSE(data);
+
+                std::cout << "Эпоха " << epoch << ": MSE " << train_mse << "\n";
+
+                if (train_mse < best_mse) {
+                    best_mse = train_mse;
+                    patience_counter = 0;
+                }
+                else {
+                    patience_counter++;
+
+                    if (patience_counter >= patience) {
+                        break;
+                    }
+                }
             }
         }
     
         std::cout << "\nОбучение завершено!\n";
 
         SaveMemory(filename);
+    }
+
+    float CalculateMSE(const std::vector<std::pair<float, float>>& dataset) const {
+        float total_loss = 0.0;
+
+        for (const auto& [x, y] : dataset) {
+            std::vector<float> input = {x};
+            float actual = forward(input);
+
+            float loss = (y - actual) * (y - actual);
+            total_loss += loss;
+        }
+
+        return total_loss / dataset.size();
     }
 };
 
@@ -114,11 +146,11 @@ int main() {
     Neuron neuro(1);
 
     std::vector<std::pair<float, float>> training_data = {
-        {1.0, 5.0},    
-        {2.0, 8.0},    
-        {3.0, 11.0},    
-        {4.0, 14.0},    
-        {5.0, 17.0}
+        {1.0, 20.0},    
+        {2.0, 30.0},    
+        {3.0, 40.0},    
+        {4.0, 50.0},    
+        {5.0, 60.0}
     };
 
     if (!neuro.LoadMemory(file)) {
@@ -126,27 +158,17 @@ int main() {
     }
 
     std::vector<std::pair<float, float>> test_data = {
-        {6.0, 20.0},   
-        {10.0, 32.0},  
-        {0.0, 2.0}    
+        {6.0, 70.0},   
+        {10.0, 110.0},  
+        {0.0, 10.0}    
     };
-    
-    float total_error = 0.0;
-    int count = 0;
 
     std::cout << "\nТестирование:\n";
-    for (const auto& [x, expected] : test_data) {
-        std::vector<float> input = {x};
-        float prediction = neuro.forward(input);
-        float error = std::abs(expected - prediction);
-        count++;
-        total_error += error;
-    }
 
-    float average_error = total_error / count;
+    float test_mse = neuro.CalculateMSE(test_data);
+    std::cout << "MSE на тестовых данных: " << test_mse << "\n";
 
-    std::cout << "Средняя ошибка: " << average_error << "\n";
-    if (average_error > epsilon) {
+    if (test_mse > epsilon) {
         neuro.Train(file, training_data);
     }
 
