@@ -16,7 +16,7 @@ private:
     float best_mse;
     std::vector<float> weights;
     float bias = 0.0;
-    float learning_rate = 0.001;
+    float learning_rate = 0.0001;
 
     float Activation(const float input_) const {
         return input_;
@@ -91,22 +91,51 @@ public:
         return false;
     }
 
-    void Train(const std::string& filename, std::vector<std::pair<float,float>> data) {
+    std::vector<std::pair<float, float>> LoadDataSet(const std::string& filename) {
+        std::ifstream file(filename);
+        std::string line;
+        std::vector<std::pair<float, float>> data;
+
+        while (std::getline(file, line)) {
+            size_t start = line.find("{");
+            size_t end = line.find("}");
+            if (start == std::string::npos || end == std::string::npos) {
+                continue;
+            }
+
+            std::string content = line.substr(start + 1, end - start - 1);
+
+            size_t comma = content.find(",");
+            if (comma == std::string::npos) {
+                continue;
+            }
+
+            std::string first_data = content.substr(0, comma);
+            std::string second_data = content.substr(comma + 1);
+
+            float input_ = std::stof(first_data);
+            float expected = std::stof(second_data);
+
+            data.push_back({input_, expected});
+        }
+
+        return data;
+    }
+
+    void Train(const std::string& filename, const std::vector<std::pair<float, float>>& data, const std::vector<std::pair<float, float>>& val_data) {
         std::cout << "Начинаю обучение\n";
 
         for (int epoch = 0; epoch < epochs; epoch++) {
             for (const auto& [x, y] : data) {
-                std::vector<float> input = {x};
-                train(input, y);
+                train({x}, y);
             }
 
             if (epoch % 10 == 0) {
-                float train_mse = CalculateMSE(data);
 
-                std::cout << "Эпоха " << epoch << ": MSE " << train_mse << "\n";
+                float mse = Validate(val_data);
 
-                if (train_mse < best_mse) {
-                    best_mse = train_mse;
+                if (mse < best_mse) {
+                    best_mse = mse;
                     patience_counter = 0;
                 }
                 else {
@@ -118,13 +147,13 @@ public:
                 }
             }
         }
-    
+
         std::cout << "\nОбучение завершено!\n";
 
         SaveMemory(filename);
     }
 
-    float CalculateMSE(const std::vector<std::pair<float, float>>& dataset) const {
+    float Validate(const std::vector<std::pair<float, float>>& dataset) const {
         float total_loss = 0.0;
 
         for (const auto& [x, y] : dataset) {
@@ -137,48 +166,42 @@ public:
 
         return total_loss / dataset.size();
     }
+
+    void Test(const std::vector<std::pair<float, float>>& data) const {
+        float test_mse = Validate(data);
+        std::cout << "MSE на тестовых данных: " << test_mse << "\n\n";
+
+        for (const auto& [actual, expect] : data) {
+            std::vector<float> input = {actual};
+            float prediction = forward(input);
+            float error = std::abs(expect - prediction);
+            std::cout << "x = " << actual << " -> предсказание: " << prediction << ", ожидалось: " << expect << ", ошибка: " << error << "\n";
+        }
+    }
 };
 
-const std::string file = "memory.bin";
+const std::string data_dir = "../data/";
+const std::string model_dir = "../models/";
+const std::string train_file = data_dir + "train.txt";
+const std::string val_file = data_dir + "val.txt";
+const std::string test_file = data_dir + "test.txt";
+const std::string model_file = model_dir + "memory.bin";
 const float epsilon = 0.001;
 
 int main() {
     Neuron neuro(1);
 
-    std::vector<std::pair<float, float>> training_data = {
-        {1.0, 20.0},    
-        {2.0, 30.0},    
-        {3.0, 40.0},    
-        {4.0, 50.0},    
-        {5.0, 60.0}
-    };
+    std::vector<std::pair<float, float>> train_data = neuro.LoadDataSet(train_file);
+    std::vector<std::pair<float, float>> val_data = neuro.LoadDataSet(val_file);
+    std::vector<std::pair<float, float>> test_data = neuro.LoadDataSet(test_file);
 
-    if (!neuro.LoadMemory(file)) {
-        neuro.Train(file, training_data);
+    if (!neuro.LoadMemory(model_file)) {
+        neuro.Train(model_file, train_data, val_data);
     }
-
-    std::vector<std::pair<float, float>> test_data = {
-        {6.0, 70.0},   
-        {10.0, 110.0},  
-        {0.0, 10.0}    
-    };
 
     std::cout << "\nТестирование:\n";
 
-    float test_mse = neuro.CalculateMSE(test_data);
-    std::cout << "MSE на тестовых данных: " << test_mse << "\n";
-
-    if (test_mse > epsilon) {
-        neuro.Train(file, training_data);
-    }
-
-    for (const auto& [actual, expect] : test_data) {
-        std::vector<float> input = {actual};
-        float prediction = neuro.forward(input);
-        float error = std::abs(expect - prediction);
-        std::cout << "x = " << actual << " -> предсказание: " << prediction << ", ожидалось: " << expect << " Ошибка составила: " << error << "\n";
-    }
+    neuro.Test(test_data);
     
     return 0;
-    
 }
