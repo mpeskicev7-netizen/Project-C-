@@ -9,4 +9,5 @@ include_directories(include)
 add_executable(neuron_demo 
     src/main.cpp 
     src/neuron.cpp
+    src/normalize.cpp
 )

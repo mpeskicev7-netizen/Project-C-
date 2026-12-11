@@ -10,5 +10,11 @@
   "command": "/usr/bin/c++  -I/home/vibe/neuron/include -g -std=gnu++17 -o CMakeFiles/neuron_demo.dir/src/neuron.cpp.o -c /home/vibe/neuron/src/neuron.cpp",
   "file": "/home/vibe/neuron/src/neuron.cpp",
   "output": "CMakeFiles/neuron_demo.dir/src/neuron.cpp.o"
+},
+{
+  "directory": "/home/vibe/neuron/build",
+  "command": "/usr/bin/c++  -I/home/vibe/neuron/include -g -std=gnu++17 -o CMakeFiles/neuron_demo.dir/src/normalize.cpp.o -c /home/vibe/neuron/src/normalize.cpp",
+  "file": "/home/vibe/neuron/src/normalize.cpp",
+  "output": "CMakeFiles/neuron_demo.dir/src/normalize.cpp.o"
 }
 ]

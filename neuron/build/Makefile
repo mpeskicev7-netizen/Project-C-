@@ -177,6 +177,30 @@ src/neuron.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/src/neuron.cpp.s
 .PHONY : src/neuron.cpp.s
 
+src/normalize.o: src/normalize.cpp.o
+.PHONY : src/normalize.o
+
+# target to build an object file
+src/normalize.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/src/normalize.cpp.o
+.PHONY : src/normalize.cpp.o
+
+src/normalize.i: src/normalize.cpp.i
+.PHONY : src/normalize.i
+
+# target to preprocess a source file
+src/normalize.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/src/normalize.cpp.i
+.PHONY : src/normalize.cpp.i
+
+src/normalize.s: src/normalize.cpp.s
+.PHONY : src/normalize.s
+
+# target to generate assembly for a file
+src/normalize.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/src/normalize.cpp.s
+.PHONY : src/normalize.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -192,6 +216,9 @@ help:
 	@echo "... src/neuron.o"
 	@echo "... src/neuron.i"
 	@echo "... src/neuron.s"
+	@echo "... src/normalize.o"
+	@echo "... src/normalize.i"
+	@echo "... src/normalize.s"
 .PHONY : help
 
 

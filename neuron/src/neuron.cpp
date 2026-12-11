@@ -47,7 +47,7 @@ void Neuron::train(const std::vector<float>& inputs_, float expected) {
 }
 
 void Neuron::SaveMemory(const std::string& filename) {
-std::ofstream file(filename, std::ios::binary);
+    std::ofstream file(filename, std::ios::binary);
 
     if (file.is_open()) {
         size_t size = weights.size();
@@ -58,7 +58,7 @@ std::ofstream file(filename, std::ios::binary);
 }
 
 bool Neuron::LoadMemory(const std::string& filename) {
-std::ifstream file(filename, std::ios::binary);
+    std::ifstream file(filename, std::ios::binary);
 
     if (file.is_open()) {
         size_t size;
@@ -149,14 +149,20 @@ float Neuron::Validate(const std::vector<std::pair<float, float>>& dataset) cons
     return total_loss / dataset.size();
 }
 
-void Neuron::Test(const std::vector<std::pair<float, float>>& data) const {
-    float test_mse = Validate(data);
-    std::cout << "MSE на тестовых данных: " << test_mse << "\n\n";
+void Neuron::Test(const std::vector<std::pair<float, float>>& data, const Normalize& normalizer) const {
+    float total_loss = 0.0;
 
     for (const auto& [actual, expect] : data) {
-        std::vector<float> input = {actual};
-        float prediction = forward(input);
+        float x_norm = normalizer.TransformX(actual);
+        float prediction_norm = forward({x_norm});
+        float prediction = normalizer.InverseTransform(prediction_norm);
         float error = std::abs(expect - prediction);
+        float loss = (expect - prediction) * (expect - prediction);
+        total_loss += loss;
         std::cout << "x = " << actual << " -> предсказание: " << prediction << ", ожидалось: " << expect << ", ошибка: " << error << "\n";
     }
+
+    float mse = total_loss / data.size();
+
+    std::cout << "MSE на тестах составило: " << mse << "\n";
 }

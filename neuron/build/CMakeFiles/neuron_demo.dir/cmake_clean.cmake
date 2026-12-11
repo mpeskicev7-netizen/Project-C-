@@ -4,6 +4,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/neuron_demo.dir/src/main.cpp.o.d"
   "CMakeFiles/neuron_demo.dir/src/neuron.cpp.o"
   "CMakeFiles/neuron_demo.dir/src/neuron.cpp.o.d"
+  "CMakeFiles/neuron_demo.dir/src/normalize.cpp.o"
+  "CMakeFiles/neuron_demo.dir/src/normalize.cpp.o.d"
   "neuron_demo"
   "neuron_demo.pdb"
 )

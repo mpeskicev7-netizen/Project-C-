@@ -220,4 +220,5 @@ CMakeFiles/neuron_demo.dir/src/main.cpp.o: /home/vibe/neuron/src/main.cpp \
  /usr/include/c++/15/bits/unique_ptr.h \
  /usr/include/c++/15/ext/aligned_buffer.h \
  /usr/include/c++/15/bits/fs_dir.h /usr/include/c++/15/bits/fs_ops.h \
- /home/vibe/neuron/include/neuron.hpp
+ /home/vibe/neuron/include/neuron.hpp \
+ /home/vibe/neuron/include/normalize.hpp

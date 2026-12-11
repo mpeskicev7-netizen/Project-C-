@@ -85,12 +85,12 @@ clean: CMakeFiles/neuron_demo.dir/clean
 CMakeFiles/neuron_demo.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vibe/neuron/build/CMakeFiles --progress-num=1,2,3 "Built target neuron_demo"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vibe/neuron/build/CMakeFiles --progress-num=1,2,3,4 "Built target neuron_demo"
 .PHONY : CMakeFiles/neuron_demo.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/neuron_demo.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vibe/neuron/build/CMakeFiles 3
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/vibe/neuron/build/CMakeFiles 4
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/neuron_demo.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/vibe/neuron/build/CMakeFiles 0
 .PHONY : CMakeFiles/neuron_demo.dir/rule
@@ -102,7 +102,7 @@ neuron_demo: CMakeFiles/neuron_demo.dir/rule
 # codegen rule for target.
 CMakeFiles/neuron_demo.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/neuron_demo.dir/build.make CMakeFiles/neuron_demo.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vibe/neuron/build/CMakeFiles --progress-num=1,2,3 "Finished codegen for target neuron_demo"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vibe/neuron/build/CMakeFiles --progress-num=1,2,3,4 "Finished codegen for target neuron_demo"
 .PHONY : CMakeFiles/neuron_demo.dir/codegen
 
 # clean rule for target.
