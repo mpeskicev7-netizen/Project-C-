@@ -8,7 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/vibe/neuron/main.cpp" "CMakeFiles/neuron_demo.dir/main.cpp.o" "gcc" "CMakeFiles/neuron_demo.dir/main.cpp.o.d"
+  "/home/vibe/neuron/src/main.cpp" "CMakeFiles/neuron_demo.dir/src/main.cpp.o" "gcc" "CMakeFiles/neuron_demo.dir/src/main.cpp.o.d"
+  "/home/vibe/neuron/src/neuron.cpp" "CMakeFiles/neuron_demo.dir/src/neuron.cpp.o" "gcc" "CMakeFiles/neuron_demo.dir/src/neuron.cpp.o.d"
   "" "neuron_demo" "gcc" "CMakeFiles/neuron_demo.dir/link.d"
   )
 

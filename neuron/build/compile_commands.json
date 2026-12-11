@@ -1,8 +1,14 @@
 [
 {
   "directory": "/home/vibe/neuron/build",
-  "command": "/usr/bin/c++   -g -std=gnu++17 -o CMakeFiles/neuron_demo.dir/main.cpp.o -c /home/vibe/neuron/main.cpp",
-  "file": "/home/vibe/neuron/main.cpp",
-  "output": "CMakeFiles/neuron_demo.dir/main.cpp.o"
+  "command": "/usr/bin/c++  -I/home/vibe/neuron/include -g -std=gnu++17 -o CMakeFiles/neuron_demo.dir/src/main.cpp.o -c /home/vibe/neuron/src/main.cpp",
+  "file": "/home/vibe/neuron/src/main.cpp",
+  "output": "CMakeFiles/neuron_demo.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/vibe/neuron/build",
+  "command": "/usr/bin/c++  -I/home/vibe/neuron/include -g -std=gnu++17 -o CMakeFiles/neuron_demo.dir/src/neuron.cpp.o -c /home/vibe/neuron/src/neuron.cpp",
+  "file": "/home/vibe/neuron/src/neuron.cpp",
+  "output": "CMakeFiles/neuron_demo.dir/src/neuron.cpp.o"
 }
 ]

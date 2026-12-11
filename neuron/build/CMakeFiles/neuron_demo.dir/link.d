@@ -2,7 +2,8 @@ neuron_demo: \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/crti.o \
   /usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o \
-  CMakeFiles/neuron_demo.dir/main.cpp.o \
+  CMakeFiles/neuron_demo.dir/src/main.cpp.o \
+  CMakeFiles/neuron_demo.dir/src/neuron.cpp.o \
   /usr/lib/gcc/x86_64-linux-gnu/15/libstdc++.so \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libm.so \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libm.so \
@@ -37,7 +38,9 @@ neuron_demo: \
 
 /usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o:
 
-CMakeFiles/neuron_demo.dir/main.cpp.o:
+CMakeFiles/neuron_demo.dir/src/main.cpp.o:
+
+CMakeFiles/neuron_demo.dir/src/neuron.cpp.o:
 
 /usr/lib/gcc/x86_64-linux-gnu/15/libstdc++.so:
 
