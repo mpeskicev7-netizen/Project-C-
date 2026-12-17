@@ -17,7 +17,7 @@ Neuron::Neuron(size_t inputs_count) {
 }
 
 float Neuron::Activation(const float input_) const {
-    return input_;
+    return 1.0 / (1.0 + exp(-input_));
 }
 
 const float Neuron::forward(const std::vector<float>& inputs_) const {
@@ -37,13 +37,13 @@ const float Neuron::forward(const std::vector<float>& inputs_) const {
 
 void Neuron::train(const std::vector<float>& inputs_, float expected) {
     float actual = forward(inputs_);
-    float error = expected - actual;
+    float error = actual - expected;
 
     for (size_t i = 0; i < inputs_.size(); i++) {
-        weights[i] += learning_rate * 2 * error * inputs_[i];
+        weights[i] += learning_rate * error * inputs_[i];
     }
 
-    bias += learning_rate * 2 * error;
+    bias += learning_rate * error;
 }
 
 void Neuron::SaveMemory(const std::string& filename) {
@@ -73,96 +73,10 @@ bool Neuron::LoadMemory(const std::string& filename) {
     return false;
 }
 
-std::vector<std::pair<float, float>> Neuron::LoadDataSet(const std::string& filename) {
-    std::ifstream file(filename);
-    std::string line;
-    std::vector<std::pair<float, float>> data;
+std::vector<DataPoint> Neuron::LoadDataSet(const std::string& filename) {}
 
-    while (std::getline(file, line)) {
-        size_t start = line.find("{");
-        size_t end = line.find("}");
-        if (start == std::string::npos || end == std::string::npos) {
-            continue;
-        }
+void Neuron::Train(const std::string& filename, const std::vector<DataPoint>& data, const std::vector<DataPoint>& val_data) {}
 
-        std::string content = line.substr(start + 1, end - start - 1);
+float Neuron::Validate(const std::vector<DataPoint>& dataset) const {}
 
-        size_t comma = content.find(",");
-        if (comma == std::string::npos) {
-            continue;
-        }
-
-        std::string first_data = content.substr(0, comma);
-        std::string second_data = content.substr(comma + 1);
-
-        float input_ = std::stof(first_data);
-        float expected = std::stof(second_data);
-
-        data.push_back({input_, expected});
-    }
-
-    return data;
-}
-
-void Neuron::Train(const std::string& filename, const std::vector<std::pair<float, float>>& data, const std::vector<std::pair<float, float>>& val_data) {
-    std::cout << "Начинаю обучение\n";
-
-    for (int epoch = 0; epoch < epochs; epoch++) {
-        for (const auto& [x, y] : data) {
-            train({x}, y);
-        }
-
-        if (epoch % 10 == 0) {
-
-            float mse = Validate(val_data);
-
-            if (mse < best_mse) {
-                best_mse = mse;
-                patience_counter = 0;
-            }
-            else {
-                patience_counter++;
-
-                if (patience_counter >= patience) {
-                    break;
-                }
-            }
-        }
-    }
-
-    std::cout << "\nОбучение завершено!\n";
-
-    SaveMemory(filename);
-}
-
-float Neuron::Validate(const std::vector<std::pair<float, float>>& dataset) const {
-    float total_loss = 0.0;
-
-    for (const auto& [x, y] : dataset) {
-        std::vector<float> input = {x};
-        float actual = forward(input);
-
-        float loss = (y - actual) * (y - actual);
-        total_loss += loss;
-    }
-
-    return total_loss / dataset.size();
-}
-
-void Neuron::Test(const std::vector<std::pair<float, float>>& data, const Normalize& normalizer) const {
-    float total_loss = 0.0;
-
-    for (const auto& [actual, expect] : data) {
-        float x_norm = normalizer.TransformX(actual);
-        float prediction_norm = forward({x_norm});
-        float prediction = normalizer.InverseTransform(prediction_norm);
-        float error = std::abs(expect - prediction);
-        float loss = (expect - prediction) * (expect - prediction);
-        total_loss += loss;
-        std::cout << "x = " << actual << " -> предсказание: " << prediction << ", ожидалось: " << expect << ", ошибка: " << error << "\n";
-    }
-
-    float mse = total_loss / data.size();
-
-    std::cout << "MSE на тестах составило: " << mse << "\n";
-}
+void Neuron::Test(const std::vector<DataPoint>& data, const Normalize& normalizer) const {}

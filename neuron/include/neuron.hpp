@@ -11,6 +11,11 @@
 #include <limits>
 #include "normalize.hpp"
 
+struct DataPoint {
+    std::vector<float> inputs;
+    float target;
+};
+
 class Neuron {
 private:
     const int epochs = 10200;
@@ -28,8 +33,8 @@ public:
     void train(const std::vector<float>& inputs_, float expected);
     void SaveMemory(const std::string& filename);
     bool LoadMemory(const std::string& filename);
-    std::vector<std::pair<float, float>> LoadDataSet(const std::string& filename);
-    void Train(const std::string& filename, const std::vector<std::pair<float, float>>& data, const std::vector<std::pair<float, float>>& val_data);
-    float Validate(const std::vector<std::pair<float, float>>& dataset) const;
-    void Test(const std::vector<std::pair<float, float>>& data, const Normalize& normalizer) const;
+    std::vector<DataPoint> LoadDataSet(const std::string& filename);
+    void Train(const std::string& filename, const std::vector<DataPoint>& data, const std::vector<DataPoint>& val_data);
+    float Validate(const std::vector<DataPoint>& dataset) const;
+    void Test(const std::vector<DataPoint>& data, const Normalize& normalizer) const;
 };
