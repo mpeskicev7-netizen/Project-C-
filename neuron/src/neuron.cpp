@@ -35,7 +35,7 @@ const float Neuron::forward(const std::vector<float>& inputs_) const {
     }
 }
 
-void Neuron::train(const std::vector<float>& inputs_, float expected) {
+void Neuron::train(const std::vector<float>& inputs_, float expected, float learning_rate) {
     float actual = forward(inputs_);
     float error = expected - actual;
 
@@ -111,8 +111,14 @@ void Neuron::Train(const std::string& filename, const std::vector<DataPoint>& da
     std::cout << "Начинаю обучение\n";
 
     for (int epoch = 0; epoch < epochs; epoch++) {
+        float current_lr = GetLearningRate(epoch);
+
+        if (epoch % 1000 == 0) {
+            std::cout << "Эпоха " << epoch << ", LR: " << current_lr << "\n";
+        }
+
         for (const DataPoint& point : data) {
-            train(point.inputs, point.target);
+            train(point.inputs, point.target, current_lr);
         }
 
         if (epoch % 10 == 0) {
@@ -126,6 +132,7 @@ void Neuron::Train(const std::string& filename, const std::vector<DataPoint>& da
                 patience_counter++;
 
                 if (patience_counter >= patience) {
+                    std::cout << "Early stopping на эпохе " << epoch << "\n";
                     break;
                 }
             }
@@ -188,4 +195,10 @@ void Neuron::Test(const std::vector<DataPoint>& data, const Normalize& normalize
     std::cout << "\nAverage BCE: " << avg_bse << "\n";
     std::cout << "Accuracy: " << accuracy << "% (" 
               << correct_prediction << "/" << data.size() << ")\n";
+}
+
+float Neuron::GetLearningRate(int epoch) const {
+    float progress = static_cast<float>(epoch) / epochs;  
+    float cosine = std::cos(M_PI * progress);  
+    return min_learning_rate + 0.5f * (base_learning_rate - min_learning_rate) * (1.0f + cosine);
 }

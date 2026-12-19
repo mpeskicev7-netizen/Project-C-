@@ -3,6 +3,7 @@
 
 CMakeFiles/neuron_demo.dir/src/main.cpp.o
  /home/vibe/neuron/src/main.cpp
+ /home/vibe/neuron/include/datapoint.hpp
  /home/vibe/neuron/include/neuron.hpp
  /home/vibe/neuron/include/normalize.hpp
  /usr/include/alloca.h
@@ -285,6 +286,7 @@ CMakeFiles/neuron_demo.dir/src/main.cpp.o
 
 CMakeFiles/neuron_demo.dir/src/neuron.cpp.o
  /home/vibe/neuron/src/neuron.cpp
+ /home/vibe/neuron/include/datapoint.hpp
  /home/vibe/neuron/include/neuron.hpp
  /home/vibe/neuron/include/normalize.hpp
  /usr/include/alloca.h
@@ -567,6 +569,7 @@ CMakeFiles/neuron_demo.dir/src/neuron.cpp.o
 
 CMakeFiles/neuron_demo.dir/src/normalize.cpp.o
  /home/vibe/neuron/src/normalize.cpp
+ /home/vibe/neuron/include/datapoint.hpp
  /home/vibe/neuron/include/normalize.hpp
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
