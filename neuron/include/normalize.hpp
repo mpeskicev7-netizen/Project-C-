@@ -5,18 +5,16 @@
 #include <fstream>
 #include <vector>
 #include <string>
+#include "neuron.hpp"
 
 class Normalize {
 private:
-    float x_mean = 0.0;
-    float x_std = 0.0;
-    float y_mean = 0.0;
-    float y_std = 0.0;
+    std::vector<float> x_means;
+    std::vector<float> x_stds;
 public:
-    void Fit(const std::vector<std::pair<float, float>>& train_data);
-    std::vector<std::pair<float, float>> Transform(const std::vector<std::pair<float, float>>& data);
-    float InverseTransform(float y_norm) const;
-    float TransformX(float x_trans) const; 
+    void Fit(const std::vector<DataPoint>& train_data);
+    std::vector<DataPoint> Transform(const std::vector<DataPoint>& data);
+    float TransformX(float x_trans, size_t index) const; 
     void SaveNorm(const std::string& filename);
     bool LoadNorm(const std::string& filename);
 };
