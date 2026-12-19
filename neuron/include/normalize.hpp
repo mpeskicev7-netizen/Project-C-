@@ -5,7 +5,7 @@
 #include <fstream>
 #include <vector>
 #include <string>
-#include "neuron.hpp"
+#include "datapoint.hpp"
 
 class Normalize {
 private:

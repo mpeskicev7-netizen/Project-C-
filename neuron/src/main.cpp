@@ -19,12 +19,12 @@ const std::string model_file = model_dir + "memory.bin";
 const std::string normalize_file = model_dir + "normalize.bin";
 
 int main() {
-    Neuron neuro(1);
+    Neuron neuro(2);
     Normalize normalizer;
 
-    std::vector<std::pair<float, float>> train_data = neuro.LoadDataSet(train_file);
-    std::vector<std::pair<float, float>> val_data = neuro.LoadDataSet(val_file);
-    std::vector<std::pair<float, float>> test_data = neuro.LoadDataSet(test_file);
+    std::vector<DataPoint> train_data = neuro.LoadDataSet(train_file);
+    std::vector<DataPoint> val_data = neuro.LoadDataSet(val_file);
+    std::vector<DataPoint> test_data = neuro.LoadDataSet(test_file);
 
     bool model_exists = std::filesystem::exists(model_file);
     bool normalize_exists = std::filesystem::exists(normalize_file);
@@ -38,8 +38,8 @@ int main() {
         
         normalizer.Fit(train_data);
         
-        std::vector<std::pair<float, float>> train_norm = normalizer.Transform(train_data);
-        std::vector<std::pair<float, float>> val_norm = normalizer.Transform(val_data);
+        std::vector<DataPoint> train_norm = normalizer.Transform(train_data);
+        std::vector<DataPoint> val_norm = normalizer.Transform(val_data);
 
         neuro.Train(model_file, train_norm, val_norm);
 

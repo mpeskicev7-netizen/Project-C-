@@ -10,18 +10,16 @@
 #include <filesystem>
 #include <limits>
 #include "normalize.hpp"
+#include "datapoint.hpp"
 
-struct DataPoint {
-    std::vector<float> inputs;
-    float target;
-};
+class Normalize;
 
 class Neuron {
 private:
     const int epochs = 10200;
     const int patience = 10;
     int patience_counter;
-    float best_mse;
+    float best_bse;
     std::vector<float> weights;
     float bias = 0.0;
     float learning_rate = 0.001;

@@ -1,7 +1,7 @@
 #include "neuron.hpp"
 
 Neuron::Neuron(size_t inputs_count) {
-    best_mse = std::numeric_limits<float>::max();  
+    best_bse = std::numeric_limits<float>::max();  
     patience_counter = 0;
 
     weights.resize(inputs_count);
@@ -37,7 +37,7 @@ const float Neuron::forward(const std::vector<float>& inputs_) const {
 
 void Neuron::train(const std::vector<float>& inputs_, float expected) {
     float actual = forward(inputs_);
-    float error = actual - expected;
+    float error = expected - actual;
 
     for (size_t i = 0; i < inputs_.size(); i++) {
         weights[i] += learning_rate * error * inputs_[i];
@@ -73,10 +73,119 @@ bool Neuron::LoadMemory(const std::string& filename) {
     return false;
 }
 
-std::vector<DataPoint> Neuron::LoadDataSet(const std::string& filename) {}
+std::vector<DataPoint> Neuron::LoadDataSet(const std::string& filename) {
+    std::ifstream file(filename);
+    std::string line;
+    std::vector<DataPoint> data;
 
-void Neuron::Train(const std::string& filename, const std::vector<DataPoint>& data, const std::vector<DataPoint>& val_data) {}
+    while (std::getline(file, line)) {
+        size_t start = line.find("{");
+        size_t end = line.find("}");
 
-float Neuron::Validate(const std::vector<DataPoint>& dataset) const {}
+        if (start == std::string::npos || end == std::string::npos) {
+            continue;
+        }
 
-void Neuron::Test(const std::vector<DataPoint>& data, const Normalize& normalizer) const {}
+        std::string content = line.substr(start + 1, end - start - 1);
+
+        std::stringstream ss(content);
+
+        float x1, x2, y;
+        char comma;
+
+        if (!(ss >> x1 >> comma >> x2 >> comma >> y)) {
+            continue;  
+        }
+
+        DataPoint point;
+        point.inputs = {x1, x2};
+        point.target = y;
+
+        data.push_back(point);
+    }
+
+    return data;
+}
+
+void Neuron::Train(const std::string& filename, const std::vector<DataPoint>& data, const std::vector<DataPoint>& val_data) {
+    std::cout << "Начинаю обучение\n";
+
+    for (int epoch = 0; epoch < epochs; epoch++) {
+        for (const DataPoint& point : data) {
+            train(point.inputs, point.target);
+        }
+
+        if (epoch % 10 == 0) {
+            float bse = Validate(val_data);
+
+            if (bse < best_bse) {
+                best_bse = bse;
+                patience_counter = 0;
+            }
+            else {
+                patience_counter++;
+
+                if (patience_counter >= patience) {
+                    break;
+                }
+            }
+        }
+    }
+
+    std::cout << "\nОбучение завершено!\n";
+
+    SaveMemory(filename);
+
+}
+
+float Neuron::Validate(const std::vector<DataPoint>& dataset) const {
+    float total_loss = 0.0;
+
+    for (const DataPoint& point : dataset) {
+        float actual = forward(point.inputs);
+        actual = std::max(1e-7f, std::min(actual, 1.0f - 1e-7f));
+        float loss = -(point.target * log(actual) + (1 - point.target) * log(1 - actual));
+        total_loss += loss;
+    }
+
+    return total_loss / dataset.size();
+}
+
+void Neuron::Test(const std::vector<DataPoint>& data, const Normalize& normalizer) const {
+    float total_loss = 0.0;
+    int correct_prediction = 0;
+
+    for (const DataPoint& point : data) {
+        std::vector<float> inputs_norm;
+
+        for (size_t i = 0; i < point.inputs.size(); i++) {
+            inputs_norm.push_back(normalizer.TransformX(point.inputs[i], i));
+        }
+
+        float prediction = forward(inputs_norm);
+        prediction = std::max(1e-7f, std::min(prediction, 1.0f - 1e-7f));
+
+        int predicted_class = (prediction >= 0.5f) ? 1 : 0;
+        int actual_class = static_cast<int>(point.target);
+
+        float loss = -(point.target * log(prediction) + (1 - point.target) * log(1 - prediction));
+        total_loss += loss;
+
+        if (predicted_class == actual_class) {
+            correct_prediction++;
+        }
+
+        std::cout << "x1=" << point.inputs[0] << ", x2=" << point.inputs[1]
+                  << " -> вероятность: " << prediction
+                  << ", класс: " << predicted_class
+                  << ", ожидалось: " << actual_class
+                  << (predicted_class == actual_class ? "YES" : " NO") << "\n";
+    }
+
+    float avg_bse = total_loss / data.size();
+    float accuracy = (float)correct_prediction / data.size() * 100.0;
+
+    std::cout << "\nAverage BCE: " << avg_bse << "\n";
+    std::cout << "Accuracy: " << accuracy << "% (" 
+              << correct_prediction << "/" << data.size() << ")\n";
+}
